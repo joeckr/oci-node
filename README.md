@@ -1,6 +1,6 @@
 # oci-node
 
-A hardened, rootless Node.js OCI runtime image and reference Helm chart built on multi-stage Alpine Linux (`node:24-alpine` builder → `alpine:3.24` runtime without `npm`).
+A hardened, rootless Node.js OCI runtime image and reference Helm chart built on multi-stage Alpine Linux (`node:26-alpine` Active LTS builder → `alpine:3.25` runtime without `npm`), with built-in **AWS Lambda Web Adapter** support.
 
 > **Note**: This image is designed as a minimal **runtime** image (not a build stage) with `curl` included for debugging, `USER 1031` / GID 0 permissions, read-only root filesystem support, and graceful `SIGTERM`/`SIGINT` handling.
 
@@ -9,8 +9,9 @@ A hardened, rootless Node.js OCI runtime image and reference Helm chart built on
 ## Features
 
 - **Hardened Multi-Stage OCI Image (`Dockerfile`)**:
-  - Builds production dependencies (`npm ci --omit=dev`) in `docker.io/library/node:24-alpine` and copies only runtime files into `docker.io/library/alpine:3.24`.
-  - Installs only `nodejs~=24` and `curl~=8` (no `npm` in the runtime image).
+  - Builds production dependencies (`npm ci --omit=dev`) in `docker.io/library/node:26-alpine` (Active LTS) and copies only runtime files into `docker.io/library/alpine:3.25`.
+  - Installs only `nodejs~=26` and `curl~=8` (no `npm` in the runtime image).
+  - Includes **AWS Lambda Web Adapter** (`/opt/extensions/lambda-adapter`, `AWS_LWA_PORT=3000`) so the exact same container image runs natively on AWS Lambda, Kubernetes, or Podman without code changes.
   - Non-root execution (`USER 1031`), group `0` permissions (`g+rwX`), and unprivileged port `3000`.
 - **Reference Helm Chart (`deploy/helm/`)**:
   - Kubernetes PSS `restricted` compliant defaults (`runAsNonRoot: true`, `readOnlyRootFilesystem: true` with `/tmp` `emptyDir`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `RuntimeDefault` seccomp, `automountServiceAccountToken: false`), configurable HTTP `livenessProbe`/`readinessProbe` on `/`, and standardized `secret.create` / `secret.existingSecret` support.

@@ -10,7 +10,7 @@ The Helm chart in [`deploy/helm/`](../deploy/helm/) is maintained as a **referen
 
 ## Using the OCI Image
 
-This image is designed as a **minimal runtime image** (no `npm` or build toolchain in the final stage) with `curl` included for debugging and graceful `SIGTERM`/`SIGINT` handling. Use the official `node:24-alpine` image for build stages and copy compiled artifacts into a hardened runtime stage modeled after [`Dockerfile`](../Dockerfile).
+This image is designed as a **minimal runtime image** (no `npm` or build toolchain in the final stage) with `curl` included for debugging, graceful `SIGTERM`/`SIGINT` handling, and **AWS Lambda Web Adapter** (`/opt/extensions/lambda-adapter`, `AWS_LWA_PORT=3000`). Use `node:26-alpine` (Active LTS) for build stages and copy compiled artifacts into a hardened runtime stage modeled after [`Dockerfile`](../Dockerfile). *(Note: if enabling AWS CloudWatch Lambda Insights which uses port `3000`, override `PORT=8080` and `AWS_LWA_PORT=8080` in your Lambda configuration.)*
 
 ```sh
 podman pull ghcr.io/joeckr/node:latest

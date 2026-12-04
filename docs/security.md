@@ -6,8 +6,8 @@
 
 ## Multi-Stage Minimal Runtime Design
 
-- **Builder stage (`docker.io/library/node:24-alpine`)**: Installs production-only dependencies via `npm ci --omit=dev`.
-- **Runtime stage (`docker.io/library/alpine:3.24`)**: Installs only `nodejs~=24` and `curl~=8` via `apk add --no-cache` — **`npm` and build toolchains are excluded** from the runtime image to minimize attack surface and CVE exposure.
+- **Builder stage (`docker.io/library/node:26-alpine`)**: Installs production-only dependencies via `npm ci --omit=dev` on Node.js 26 Active LTS.
+- **Runtime stage (`docker.io/library/alpine:3.25`)**: Installs only `nodejs~=26` and `curl~=8` via `apk add --no-cache` — **`npm` and build toolchains are excluded** from the runtime image to minimize attack surface and CVE exposure. Also includes the static AWS Lambda Web Adapter extension at `/opt/extensions/lambda-adapter` (dormant outside AWS Lambda).
 - **Arbitrary UID / Group 0 Compatibility**: `/app` is configured with `chgrp -R 0 /app && chmod -R g+rwX /app` and executes as `USER 1031`, allowing any arbitrary non-root UID assigned by Kubernetes or OpenShift to run cleanly.
 - **Graceful Shutdown**: [`src/index.js`](../src/index.js) traps `SIGTERM` and `SIGINT` to drain HTTP connections cleanly via `server.close()`.
 
