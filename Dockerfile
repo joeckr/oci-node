@@ -1,40 +1,34 @@
-ARG REGISTRY=docker.io/library
-ARG NODE_VERSION=24
-ARG ALPINE_VERSION=3.24
+FROM public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 AS lambda-adapter
 
-FROM $REGISTRY/node:$NODE_VERSION-alpine
+FROM docker.io/library/node:26-alpine AS builder
 
-WORKDIR /build
+WORKDIR /app
 
-COPY package.json package-lock.json /build/
-RUN npm ci --omit dev
+COPY src/package.json src/package-lock.json ./
 
-FROM $REGISTRY/alpine:$ALPINE_VERSION
+RUN npm ci --omit=dev
 
-RUN apk update && \
-    apk upgrade
+COPY src/index.js ./
 
-ARG NODE_VERSION=24
-ARG LATEST=false
+FROM docker.io/library/alpine:3.25
 
-RUN apk add curl
+ARG NODE_VERSION=26
 
-RUN if [ "$LATEST" = "true" ]; then \
-        apk add nodejs-current=~$NODE_VERSION; \
-    else \
-        apk add nodejs=~$NODE_VERSION; \
-    fi
+RUN apk add --no-cache \
+    nodejs~=${NODE_VERSION} \
+    curl~=8
 
-WORKDIR /src
+COPY --from=lambda-adapter /lambda-adapter /opt/extensions/lambda-adapter
 
-COPY --from=0 /build/node_modules /src/node_modules
-COPY index.js package.json /src/
+WORKDIR /app
 
-RUN chgrp -R 0 /src && \
-    chmod -R g+rwX /src
+COPY --from=builder /app /app
+
+RUN chgrp -R 0 /app && \
+    chmod -R g+rwX /app
 
 USER 1031
 
-# TO DO: LOOK INTO SIGTERM
-
-CMD [ "node", "index.js" ]
+ENV AWS_LWA_PORT=3000
+EXPOSE 3000
+CMD ["node", "index.js"]
