@@ -1,0 +1,47 @@
+app:
+  image: ghcr.io/joeckr/node
+  name: oci-node
+  env: "production"
+  podAnnotations: {}
+  podSecurityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+    fsGroup: 1031
+  port: 3000
+  pullPolicy: IfNotPresent
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+  tolerations:
+    - key: "node-role.kubernetes.io/control-plane"
+      operator: "Exists"
+      effect: "NoSchedule"
+    - key: "node-role.kubernetes.io/master"
+      operator: "Exists"
+      effect: "NoSchedule"
+
+service:
+  name: oci-node-service
+  port: 3000
+  type: NodePort
+
+secret:
+  # Set create: true with data for chart-managed secrets, or provide existingSecret
+  # when managing secrets externally (e.g. External Secrets Operator).
+  create: false
+  existingSecret: ""
+  data: {}

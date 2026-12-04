@@ -1,0 +1,19 @@
+name: Image CVE Scan
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trivy-image:
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    uses: joeckr/ci-templates/.github/workflows/trivy-image.yml@d8203e10dc3d152ab0757fb0c76df30aceab38fe  # v1.25.0
+    with:
+      image-ref: 'ghcr.io/joeckr/node:latest'

@@ -1,40 +1,29 @@
-ARG REGISTRY=docker.io/library
-ARG NODE_VERSION=24
-ARG ALPINE_VERSION=3.24
+FROM docker.io/library/node:24-alpine AS builder
 
-FROM $REGISTRY/node:$NODE_VERSION-alpine
+WORKDIR /app
 
-WORKDIR /build
+COPY src/package.json src/package-lock.json ./
 
-COPY package.json package-lock.json /build/
-RUN npm ci --omit dev
+RUN npm ci --omit=dev
 
-FROM $REGISTRY/alpine:$ALPINE_VERSION
+COPY src/index.js ./
 
-RUN apk update && \
-    apk upgrade
+FROM docker.io/library/alpine:3.24
 
 ARG NODE_VERSION=24
-ARG LATEST=false
 
-RUN apk add curl
+RUN apk add --no-cache \
+    nodejs~=${NODE_VERSION} \
+    curl~=8
 
-RUN if [ "$LATEST" = "true" ]; then \
-        apk add nodejs-current=~$NODE_VERSION; \
-    else \
-        apk add nodejs=~$NODE_VERSION; \
-    fi
+WORKDIR /app
 
-WORKDIR /src
+COPY --from=builder /app /app
 
-COPY --from=0 /build/node_modules /src/node_modules
-COPY index.js package.json /src/
-
-RUN chgrp -R 0 /src && \
-    chmod -R g+rwX /src
+RUN chgrp -R 0 /app && \
+    chmod -R g+rwX /app
 
 USER 1031
 
-# TO DO: LOOK INTO SIGTERM
-
-CMD [ "node", "index.js" ]
+EXPOSE 3000
+CMD ["node", "index.js"]

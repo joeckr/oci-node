@@ -1,0 +1,26 @@
+name: Cleanup GHCR
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Preview versions to delete without deleting them'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    permissions:
+      contents: read
+      packages: write
+    uses: joeckr/ci-templates/.github/workflows/cleanup-ghcr.yml@d8203e10dc3d152ab0757fb0c76df30aceab38fe  # v1.25.0
+    with:
+      package: 'node'
+      keep-untagged-days: 14
+      dry-run: ${{ inputs.dry-run || false }}
