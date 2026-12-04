@@ -1,9 +1,10 @@
-# Helm Chart & OCI Usage
+# Reference Helm Chart & OCI Usage
 
-This repository publishes two OCI artifacts to GitHub Container Registry (GHCR) on every semantic release:
+This repository publishes the hardened **OCI container image** to GitHub Container Registry (GHCR) on every semantic release:
 
 - **Container Image**: `ghcr.io/joeckr/node:<version>` (multi-arch `linux/amd64` and `linux/arm64`)
-- **Helm Chart**: `oci://ghcr.io/joeckr/charts/oci-node` (packaged from [`deploy/helm/`](../deploy/helm/))
+
+The Helm chart in [`deploy/helm/`](../deploy/helm/) is maintained as a **reference chart only** — CI validates packaging with `dry-run: true` in both `test_release.yml` and `release.yml` and does not publish the chart to GHCR.
 
 ---
 
@@ -25,15 +26,13 @@ podman run --rm -p 3000:3000 --read-only --tmpfs /tmp ghcr.io/joeckr/node:latest
 
 ---
 
-## Consuming as a Helm Subchart in `lab-*` Repositories
+## Reference Helm Chart (`deploy/helm/`)
 
-Add `oci-node` as a dependency in a consuming `lab-*` chart's `deploy/helm/Chart.yaml`:
+Downstream `lab-*` repositories should reference `ghcr.io/joeckr/node:<version>` directly and adapt manifests/values from [`deploy/helm/`](../deploy/helm/) (including configurable `app.livenessProbe` and `app.readinessProbe` on `/` port `3000`):
 
-```yaml
-dependencies:
-  - name: oci-node
-    version: "0.1.0"
-    repository: "oci://ghcr.io/joeckr/charts"
+```sh
+mise run helm-i
+# or: helm install test deploy/helm/
 ```
 
 ### Key Values (`deploy/helm/values.yaml`)

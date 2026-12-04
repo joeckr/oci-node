@@ -53,18 +53,14 @@ spec:
             - secretRef:
                 name: {{ include "oci-node.secretName" . }}
           {{- end }}
+          {{- with .Values.app.livenessProbe }}
           livenessProbe:
-            httpGet:
-              path: /
-              port: {{ .Values.app.port }}
-            initialDelaySeconds: 5
-            periodSeconds: 10
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.app.readinessProbe }}
           readinessProbe:
-            httpGet:
-              path: /
-              port: {{ .Values.app.port }}
-            initialDelaySeconds: 3
-            periodSeconds: 5
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.app.resources }}
           resources:
             {{- toYaml . | nindent 12 }}

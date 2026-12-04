@@ -1,6 +1,6 @@
 # oci-node
 
-A hardened, rootless Node.js OCI runtime image and reusable Helm chart built on multi-stage Alpine Linux (`node:24-alpine` builder → `alpine:3.24` runtime without `npm`).
+A hardened, rootless Node.js OCI runtime image and reference Helm chart built on multi-stage Alpine Linux (`node:24-alpine` builder → `alpine:3.24` runtime without `npm`).
 
 > **Note**: This image is designed as a minimal **runtime** image (not a build stage) with `curl` included for debugging, `USER 1031` / GID 0 permissions, read-only root filesystem support, and graceful `SIGTERM`/`SIGINT` handling.
 
@@ -12,10 +12,9 @@ A hardened, rootless Node.js OCI runtime image and reusable Helm chart built on 
   - Builds production dependencies (`npm ci --omit=dev`) in `docker.io/library/node:24-alpine` and copies only runtime files into `docker.io/library/alpine:3.24`.
   - Installs only `nodejs~=24` and `curl~=8` (no `npm` in the runtime image).
   - Non-root execution (`USER 1031`), group `0` permissions (`g+rwX`), and unprivileged port `3000`.
-- **Reusable Helm Chart (`deploy/helm/`)**:
-  - Kubernetes PSS `restricted` compliant defaults (`runAsNonRoot: true`, `readOnlyRootFilesystem: true` with `/tmp` `emptyDir`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `RuntimeDefault` seccomp, `automountServiceAccountToken: false`).
-  - Standardized secret support (`secret.create` or `secret.existingSecret` for External Secrets Operator).
-  - Published as `oci://ghcr.io/joeckr/charts/oci-node` for consumption by `lab-*` repositories.
+- **Reference Helm Chart (`deploy/helm/`)**:
+  - Kubernetes PSS `restricted` compliant defaults (`runAsNonRoot: true`, `readOnlyRootFilesystem: true` with `/tmp` `emptyDir`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `RuntimeDefault` seccomp, `automountServiceAccountToken: false`), configurable HTTP `livenessProbe`/`readinessProbe` on `/`, and standardized `secret.create` / `secret.existingSecret` support.
+  - Maintained as a reference chart only — validated via dry-run in both `test_release.yml` and `release.yml` (not published to GHCR).
 - **Local Compose (`compose.yml`)**:
   - Build and test the Node.js runtime locally with Podman Compose.
 - **Structured Documentation (`docs/`)**:
@@ -23,7 +22,7 @@ A hardened, rootless Node.js OCI runtime image and reusable Helm chart built on 
 - **Tooling & CI (`mise`, `hk`, `joeckr/ci-templates` `v1.25.0`)**:
   - `lint.yml`: `actionlint`, `commitlint`, `hadolint`, `shellcheck`.
   - `security.yml` & `trivy-image.yml`: `betterleaks`, `sbom`, `trivy-fs`, `trivy-config` (`deploy/`), `zizmor`, and weekly image CVE scans.
-  - `release.yml` & `test_release.yml`: Semantic versioning (`chart-path: 'deploy/helm'`), multi-arch OCI image build/publish to `ghcr.io/joeckr/node`, and Helm chart publishing to GHCR.
+  - `release.yml` & `test_release.yml`: Semantic versioning (`chart-path: 'deploy/helm'`), multi-arch OCI image build/publish to `ghcr.io/joeckr/node`, and Helm chart packaging dry-run.
 
 ---
 
@@ -31,7 +30,7 @@ A hardened, rootless Node.js OCI runtime image and reusable Helm chart built on 
 
 Extended guides live under [`docs/`](docs/README.md):
 
-- [Helm Chart & OCI Usage](docs/chart.md) — Consuming `ghcr.io/joeckr/node` and `oci://ghcr.io/joeckr/charts/oci-node`, HTTP endpoints, values, and `existingSecret`.
+- [Reference Helm Chart & OCI Usage](docs/chart.md) — Consuming `ghcr.io/joeckr/node`, HTTP endpoints, reference chart values, probes, and `existingSecret`.
 - [Security & Hardened Architecture](docs/security.md) — Multi-stage Alpine runtime design, Kubernetes PSS `restricted` compliance matrix, and hardened Podman setup.
 - [Testing & Validation](docs/testing.md) — 3-tier Compose, Podman Play Kube, Kubernetes, and Trivy validation workflow.
 
@@ -119,7 +118,7 @@ Commits must follow [Conventional Commits](https://www.conventionalcommits.org/)
 - `feat!:` -> **major** release.
 - `chore:`, `docs:`, `ci:`, `test:`, `refactor:` -> no release bump.
 
-On merge to `main`, `release.yml` calculates the next semantic version, updates `version` and `appVersion` in `deploy/helm/Chart.yaml`, creates a Git tag and GitHub Release, builds and pushes the multi-arch OCI image to `ghcr.io/joeckr/node`, and publishes the Helm chart to GHCR.
+On merge to `main`, `release.yml` calculates the next semantic version, updates `version` and `appVersion` in `deploy/helm/Chart.yaml`, creates a Git tag and GitHub Release, builds and pushes the multi-arch OCI image to `ghcr.io/joeckr/node`, and runs a dry-run packaging check on the reference Helm chart.
 
 ## Support
 
