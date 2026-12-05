@@ -121,6 +121,10 @@ Commits must follow [Conventional Commits](https://www.conventionalcommits.org/)
 
 On merge to `main`, `release.yml` calculates the next semantic version, updates `version` and `appVersion` in `deploy/helm/Chart.yaml`, creates a Git tag and GitHub Release, builds and pushes the multi-arch OCI image to `ghcr.io/joeckr/node`, and runs a dry-run packaging check on the reference Helm chart.
 
+## License
+
+Licensed under the Apache License, Version 2.0. Please refer to the [LICENSE](LICENSE) file for details. This license applies to the repository files (Dockerfiles, scripts, configurations, and Helm charts); upstream software packaged inside the container image retains its respective license (documented in the published SBOM).
+
 ## Support
 
 If you find this project helpful, consider supporting it via [Ko-fi](https://ko-fi.com/joeckr).
